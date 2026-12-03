@@ -216,7 +216,12 @@ def controlled_loop(self, task, varia=None, loop_param=None, loop_range=None, co
 
 		except Exception as E:
 			if loop_counter == 0 or not retry:
-				raise pyqcm.SolverError('Failure of the task on the first iteration of controlled_loop() ({:s}: {}), aborting'.format(type(E).__name__, E)) from E
+				causes = []
+				C = E
+				while C is not None:
+					causes.append('{:s}: {}'.format(type(C).__name__, C))
+					C = C.__cause__
+				raise pyqcm.SolverError('controlled_loop() aborted at loop index {:d} ({:s} = {:1.4f}). Cause: {:s}'.format(loop_counter + 1, loop_param, prm[0], ' <- '.join(causes))) from E
 			else:
 				try_again = True
 			
